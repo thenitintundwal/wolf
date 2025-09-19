@@ -7,26 +7,28 @@ async function loadShader(url) {
 }
 
 // 1. Create canvas with text
-function makeTextTexture(text) {
-  const canvas = document.createElement("canvas");
-  const ctx = canvas.getContext("2d");
-  const canvasParent = document.getElementById('canvasParent');
-  canvas.width = canvasParent.clientWidth;
-  canvas.height = canvasParent.clientHeight;
+// function makeTextTexture(text) {
+//   const canvas = document.createElement("canvas");
+//   const ctx = canvas.getContext("2d");
+//   const canvasParent = document.getElementById('canvasParent');
+//   canvas.width = canvasParent.clientWidth;
+//   canvas.height = canvasParent.clientHeight;
 
-  ctx.fillStyle = "black"; // background
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+//   ctx.fillStyle = "black"; // background
+//   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.font = "bold 80px Arial";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "white"; // text color
-  ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+//   ctx.font = "bold 80px Arial";
+//   ctx.textAlign = "center";
+//   ctx.textBaseline = "middle";
+//   ctx.fillStyle = "white"; // text color
+//   ctx.fillText(text, canvas.width / 2, canvas.height / 2);
 
-  const tex = new THREE.Texture(canvas);
-  tex.needsUpdate = true;
-  return tex;
-}
+//   const tex = new THREE.Texture(canvas);
+//   tex.needsUpdate = true;
+//   return tex;
+// }
+
+const texture = new THREE.TextureLoader().load('/text.png')
 
 
 // Initialize the app
@@ -70,30 +72,55 @@ async function init() {
 
 
   // Position the camera
-  camera.position.z = 1;
+  camera.position.z = 5;
 
+  const canvasWidth = canvasParent ? canvasParent.clientWidth : window.innerWidth;
+  const canvasHeight = canvasParent ? canvasParent.clientHeight : window.innerHeight;
+  
   const uniforms = {
-    uTime: { value: 0 },
-    uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
-    uMouse: { value: new THREE.Vector4(0, 0, 0, 0) }, // x, y, click state, unused
-    uText: { value: makeTextTexture("Digital World") }
+    uTime: { value: 0.0 },
+    uResolution: { value: new THREE.Vector2(canvasWidth, canvasHeight) },
+    uMouse: { value: new THREE.Vector4(0.0, 0.0, 0.0, 0.0) }, // x, y, click state, unused
+    // uText: { value: makeTextTexture("Digital World") }
+    uTexture: { value: texture }
   };
 
   const material = new THREE.ShaderMaterial({
     uniforms,
     vertexShader,
     fragmentShader,
-    alpha: true,
     transparent: true
   });
 
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 2), material);
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 1.6), material);
   scene.add(plane);
 
+  // Raycaster setup
+  const raycaster = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
   let mousePressed = false;
   
   window.addEventListener('mousemove', (e) => {
-    uniforms.uMouse.value.set(e.clientX, window.innerHeight - e.clientY, mousePressed ? 1.0 : 0.0, 0.0);
+    const rect = canvas.getBoundingClientRect();
+    
+    // Convert mouse position to normalized device coordinates (-1 to +1)
+    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    
+    // Update raycaster
+    raycaster.setFromCamera(mouse, camera);
+    
+    // Check for intersections with the plane
+    const intersects = raycaster.intersectObject(plane);
+    
+    if (intersects.length > 0) {
+      // Get UV coordinates from intersection
+      const uv = intersects[0].uv;
+      // Convert UV to pixel coordinates for shader
+      const pixelX = uv.x * rect.width;
+      const pixelY = uv.y * rect.height; // Flipped Y direction
+      uniforms.uMouse.value.set(pixelX, pixelY, mousePressed ? 1.0 : 0.0, 0.0);
+    }
   });
   
   window.addEventListener('mousedown', () => {
