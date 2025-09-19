@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/style.css">
+    <title>Vite App</title>
+  </head>
+  <body class="overflow-x-hidden">
+    <div id="app" class="">
+      <div id="canvasParent" class="w-screen h-screen absolute top-0 left-0 overflow-x-hidden">
+        <canvas id="canvas"></canvas>
+      </div>
+      <!-- Hidden cursor circle for mouse tracking only -->
+      <div class="cursorCircle bg-white rounded-[100%] opacity-0 pointer-events-none"></div>
+      <div id="ui" class="w-screen h-screen flex justify-center items-center relative z-10 pointer-events-none">
+        <!-- Text is now rendered by the shader, so we hide this -->
+        <h1 class="logo-text text-6xl tracking-widest font-bold text-white mix-blend-difference opacity-0">Digital World</h1>
+         <!-- <div class="logo-text text-black">
+          <span class="base">Digital World</span>
+          <span class="blur">Digital World</span>
+          <span class="mask">Digital World</span>
+         </div> -->
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
