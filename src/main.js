@@ -31,7 +31,7 @@ async function loadShader(url) {
 // Initialize the app
 async function init() {
   // Load texture
-  const texture = new THREE.TextureLoader().load('/text.png');
+  const texture = new THREE.TextureLoader().load('/tagline.png');
   texture.needsUpdate = true;
   const vertexShader = await loadShader('/src/shaders/vertex.glsl');
   const fragmentShader = await loadShader('/src/shaders/fragment.glsl');
@@ -55,7 +55,7 @@ async function init() {
   const renderer = new THREE.WebGLRenderer({
     canvas: canvas,
     antialias: true,
-    alpha: false
+    alpha: true
   });
 
   if(canvasParent){
@@ -78,62 +78,70 @@ async function init() {
   const canvasHeight = canvasParent ? canvasParent.clientHeight : window.innerHeight;
   
   const uniforms = {
-    uTime: { value: 0.0 },
-    uResolution: { value: new THREE.Vector2(canvasWidth, canvasHeight) },
-    uMouse: { value: new THREE.Vector4(0.0, 0.0, 0.0, 0.0) }, // x, y, click state, unused
-    // uText: { value: makeTextTexture("Digital World") }
-    uTexture: { value: texture }
+    iTime: { value: 0.0 },
+    iResolution: { value: new THREE.Vector2(canvasWidth, canvasHeight) },
+    iMouse: { value: new THREE.Vector4(0.0, 0.0, 0.0, 0.5) }, // x, y, click state, unused
+    iTexture: { value: texture }
   };
 
   const material = new THREE.ShaderMaterial({
     uniforms,
     vertexShader,
     fragmentShader,
-    transparent: true
   });
 
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.6), material);
   scene.add(plane);
 
-  // Raycaster setup
-  const raycaster = new THREE.Raycaster();
-  const mouse = new THREE.Vector2();
-  let mousePressed = false;
-  
   window.addEventListener('mousemove', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    
-    // Convert mouse position to normalized device coordinates (-1 to +1)
-    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-    
-    // Update raycaster
-    raycaster.setFromCamera(mouse, camera);
-    
-    // Check for intersections with the plane
-    const intersects = raycaster.intersectObject(plane);
-    
-    if (intersects.length > 0) {
-      // Get UV coordinates from intersection
-      const uv = intersects[0].uv;
-      // Convert UV to pixel coordinates for shader
-      const pixelX = uv.x * rect.width;
-      const pixelY = uv.y * rect.height; // Flipped Y direction
-      uniforms.uMouse.value.set(pixelX, pixelY, mousePressed ? 1.0 : 0.0, 0.0);
-    }
-  });
+    uniforms.iMouse.value.x = e.clientX;
+    uniforms.iMouse.value.y =window.innerHeight - e.clientY;
+  })
+
+  window.addEventListener('mousedown', (e) => {
+    uniforms.iMouse.value.z = e.clientX;
+    uniforms.iMouse.value.w = window.innerHeight - e.clientY;
+  })
+
+  // Raycaster setup
+  // const raycaster = new THREE.Raycaster();
+  // const mouse = new THREE.Vector2();
+  // let mousePressed = false;
   
-  window.addEventListener('mousedown', () => {
-    mousePressed = true;
-  });
+  // window.addEventListener('mousemove', (e) => {
+  //   const rect = canvas.getBoundingClientRect();
+    
+  //   // Convert mouse position to normalized device coordinates (-1 to +1)
+  //   mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  //   mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    
+  //   // Update raycaster
+  //   raycaster.setFromCamera(mouse, camera);
+    
+  //   // Check for intersections with the plane
+  //   const intersects = raycaster.intersectObject(plane);
+    
+  //   if (intersects.length > 0) {
+  //     // Get UV coordinates from intersection
+  //     const uv = intersects[0].uv;
+  //     // Convert UV to pixel coordinates for shader
+  //     const pixelX = uv.x * rect.width;
+  //     const pixelY = uv.y * rect.height; // Flipped Y direction
+  //     uniforms.uMouse.value.set(pixelX, pixelY, mousePressed ? 1.0 : 0.0, 0.0);
+  //   }
+  // });
   
-  window.addEventListener('mouseup', () => {
-    mousePressed = false;
-  });
+  // window.addEventListener('mousedown', () => {
+  //   mousePressed = true;
+  // });
+  
+  // window.addEventListener('mouseup', () => {
+  //   mousePressed = false;
+  // });
 
   // Animation loop
   function animate(t) {
-    uniforms.uTime.value = t * 0.001;
+    uniforms.iTime.value = t * 0.001;
     renderer.render(scene, camera);
     requestAnimationFrame(animate);
   }
@@ -146,7 +154,7 @@ async function init() {
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);
-    uniforms.uResolution.value.set(width, height);
+    uniforms.iResolution.value.set(width, height);
   });
 
   animate();
