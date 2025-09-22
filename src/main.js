@@ -28,11 +28,11 @@ async function loadShader(url) {
 //   return tex;
 // }
 
-const texture = new THREE.TextureLoader().load('/text.png')
-
-
 // Initialize the app
 async function init() {
+  // Load texture
+  const texture = new THREE.TextureLoader().load('/text.png');
+  texture.needsUpdate = true;
   const vertexShader = await loadShader('/src/shaders/vertex.glsl');
   const fragmentShader = await loadShader('/src/shaders/fragment.glsl');
   
@@ -55,7 +55,7 @@ async function init() {
   const renderer = new THREE.WebGLRenderer({
     canvas: canvas,
     antialias: true,
-    alpha: true
+    alpha: false
   });
 
   if(canvasParent){
@@ -92,7 +92,7 @@ async function init() {
     transparent: true
   });
 
-  const plane = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 1.6), material);
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(7, 1.6), material);
   scene.add(plane);
 
   // Raycaster setup
