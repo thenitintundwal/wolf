@@ -1,9 +1,13 @@
 varying vec2 vUv;
-
 uniform sampler2D iTexture;
+uniform sampler2D iHeroImage;
 uniform float iTime;
 uniform vec2 iResolution;
 uniform vec4 iMouse;
+uniform vec2 iScale;
+uniform vec2 iPosition;
+uniform vec2 iHeroImageScale;
+uniform vec2 iHeroImagePosition;
 
 
 float sdCircle(vec2 p, float r){
@@ -13,26 +17,41 @@ float sdCircle(vec2 p, float r){
 
 void main() {
   vec2 uv = (gl_FragCoord.xy - 0.5 * iResolution.xy) / iResolution.y;
-
   vec2 mouse = (iMouse.xy - 0.5 * iResolution.xy) / iResolution.y;
+  vec2 transformedUv = (vUv - 0.5) * iScale + 0.5 + iPosition;
+  vec2 transformedHeroImageUv = (vUv - 0.5) * iHeroImageScale + 0.5 + iHeroImagePosition;
 
-  float redLogo = texture2D(iTexture, vUv).r;
-  float greenLogo = texture2D(iTexture, vUv).g;
-  float blueLogo = texture2D(iTexture, vUv).b;
-  
-  vec4 logo = texture2D(iTexture, vUv);
+  vec3 logoTexture = texture2D(iTexture, transformedUv).rgb;
+  float redLogo = logoTexture.r;
+  float greenLogo = logoTexture.g;
+  float blueLogo = logoTexture.b;
+
+  vec3 heroImageTexture = texture2D(iHeroImage, transformedHeroImageUv).rgb;
+
 
   float visibleLogo = greenLogo;
   float blurredLogo = redLogo;
-  // float visibleLogo = smoothstep(1.5/iResolution.y, 0.0, logo);
-  // float blurredLogo = smoothstep(60.0/iResolution.y, 0.0, logo);
-  float blurredCursor = smoothstep(80.0/iResolution.y, 0.0, sdCircle(uv - mouse, 0.01));
+
+  float blurredCursor = smoothstep(90.0/iResolution.y, 0.0, sdCircle(uv - mouse, 0.01));
   
-  float gooey = smoothstep(80.0 / iResolution.y, 0.0, 1.0 - blurredCursor + blurredLogo - 0.4);
+  float gooey = smoothstep(15.0 / iResolution.y, 0.0, 1.0 - blurredCursor + blurredLogo - 0.4);
 
 
-  vec3 col = vec3(gooey + visibleLogo);
-  // vec3 col = vec3(max(gooey, visibleLogo));
+
+  vec3 backgroundColor = vec3(0.0, 0.0, 0.0);
+  vec3 effectColor = vec3(1.0, 1.0, 1.0);       
+  vec3 blurredLogoColor = vec3(0.0, 0.0, 0.0); 
+  vec3 visibleLogoColor = vec3(1.0, 1.0, 1.0);    
+
+
+  vec3 baseColor = mix(backgroundColor, heroImageTexture, 0.8);
+  
+
+  vec3 col = baseColor + 
+             effectColor * gooey + 
+             blurredLogoColor * blurredLogo + 
+             visibleLogoColor * visibleLogo;
+
 
   gl_FragColor = vec4(col, 1.0);
 }

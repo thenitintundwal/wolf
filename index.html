@@ -9,19 +9,19 @@
   </head>
   <body class="overflow-x-hidden">
     <div id="app" class="">
-      <div id="canvasParent" class="w-screen h-screen absolute top-0 left-0 overflow-x-hidden">
+      <div id="canvasParent" class="w-[100vw] h-[100vh] absolute top-0 left-0 overflow-x-hidden -z-10">
         <canvas id="canvas"></canvas>
       </div>
-      <!-- Hidden cursor circle for mouse tracking only -->
-      <div class="cursorCircle bg-white rounded-[100%] opacity-0 pointer-events-none"></div>
-      <div id="ui" class="w-screen h-screen flex justify-center items-center relative z-10 pointer-events-none">
-        <!-- Text is now rendered by the shader, so we hide this -->
-        <h1 class="logo-text text-6xl tracking-widest font-bold text-white mix-blend-difference opacity-0">Digital World</h1>
-         <!-- <div class="logo-text text-black">
-          <span class="base">Digital World</span>
-          <span class="blur">Digital World</span>
-          <span class="mask">Digital World</span>
-         </div> -->
+      <div class="navbar w-[100vw] h-[100vh] z-20 text-white text-2xl font-semibold flex justify-between p-5">
+        <div class="">Logo</div>
+        <div class="flex gap-10 px-10">
+          <p>Home</p>
+          <p>About</p>
+          <p>Contact</p>
+        </div>
+      </div>
+      <div class="aboutSeaction w-[100vw] h-[100vh] bg-black text-white p-10 flex items-center">
+        <p class="aboutText w-[700px] p-10 ml-[10rem] text-2xl font-semibold flex flex-wrap "></p>
       </div>
     </div>
     <script type="module" src="/src/main.js"></script>
