@@ -64,7 +64,7 @@ async function init() {
 
    // Load texture
    const textureLoader = new THREE.TextureLoader();
-   const logo = textureLoader.load('/logo.png');
+   const logo = textureLoader.load('/tagline.png');
    const heroImage = textureLoader.load('/hero_image.jpg');
 
   const uniforms = {
